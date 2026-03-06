@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse, HTMLResponse, Red
 from fastapi.templating import Jinja2Templates
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from google.api_core.exceptions import GoogleAPIError
+from google.protobuf.json_format import MessageToDict
 from pydantic import BaseModel
 
 from . import gemini, storage
@@ -303,8 +304,9 @@ async def chat(request: Request, chat_body: ChatRequest, authorization: str | No
             top_p=chat_body.top_p,
             top_k=chat_body.top_k,
         )
-        full_text = "".join([chunk.text for chunk in stream if getattr(chunk, "text", None)])
-        return JSONResponse({"text": full_text})
+        full_text = stream.text
+        usage_metadata = MessageToDict(stream.usage_metadata)
+        return JSONResponse({"text": full_text, "usage_metadata": usage_metadata})
     except GoogleAPIError as exc:
         logger.exception("Gemini API error: %s", exc)
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="gemini_error")

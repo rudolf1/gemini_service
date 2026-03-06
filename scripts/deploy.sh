@@ -19,6 +19,11 @@ gcloud config set project "${PROJECT_ID}"
 
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/cloud-run-source-deploy/${SERVICE_NAME}"
 
+gcloud artifacts repositories create cloud-run-source-deploy \
+  --repository-format=docker \
+  --location="${REGION}" \
+  --description="Cloud Run source deploy repository" || true
+
 echo "Building container with Dockerfile..."
 gcloud builds submit --tag "${IMAGE}" .
 

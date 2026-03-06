@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Iterable, List, Optional, Dict
 
 import vertexai
-from vertexai.generative_models import GenerativeModel, Part, GenerationConfig
+from vertexai.generative_models import GenerativeModel, GenerationResponse, Part, GenerationConfig
 
 from .config import get_settings
 
@@ -28,7 +28,7 @@ def generate_stream(
     temperature: Optional[float] = None,
     top_p: Optional[float] = None,
     top_k: Optional[int] = None,
-):
+) -> GenerationResponse:
     model = GenerativeModel(model_id)
     parts = _messages_to_parts(messages)
     gen_cfg: Dict = {}
@@ -39,4 +39,4 @@ def generate_stream(
     if top_k is not None:
         gen_cfg["top_k"] = top_k
     cfg = GenerationConfig(**gen_cfg) if gen_cfg else None
-    return model.generate_content(parts, stream=True, generation_config=cfg)
+    return model.generate_content(parts, stream=False, generation_config=cfg)
